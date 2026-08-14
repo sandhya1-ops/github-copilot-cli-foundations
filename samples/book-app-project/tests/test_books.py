@@ -26,6 +26,33 @@ def test_add_book():
     assert book.year == 1949
     assert book.read is False
 
+@pytest.mark.parametrize("title", ["", "   ", "\t\n"])
+def test_add_book_rejects_empty_or_whitespace_title(title):
+    collection = BookCollection()
+    initial_count = len(collection.books)
+    with pytest.raises(ValueError):
+        collection.add_book(title, "George Orwell", 1949)
+    assert len(collection.books) == initial_count
+
+@pytest.mark.parametrize("title", [None, 123])
+def test_add_book_rejects_non_string_title(title):
+    collection = BookCollection()
+    initial_count = len(collection.books)
+    with pytest.raises(ValueError):
+        collection.add_book(title, "George Orwell", 1949)
+    assert len(collection.books) == initial_count
+
+def test_add_book_accepts_valid_title():
+    collection = BookCollection()
+    initial_count = len(collection.books)
+    book = collection.add_book("Animal Farm", "George Orwell", 1945)
+    assert len(collection.books) == initial_count + 1
+    assert book.title == "Animal Farm"
+    found = collection.find_book_by_title("Animal Farm")
+    assert found is not None
+    assert found.author == "George Orwell"
+    assert found.year == 1945
+
 def test_mark_book_as_read():
     collection = BookCollection()
     collection.add_book("Dune", "Frank Herbert", 1965)
