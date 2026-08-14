@@ -51,3 +51,31 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+def test_add_book_empty_title_raises():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("", "Author", 2020)
+
+def test_add_book_whitespace_title_raises():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("   ", "Author", 2020)
+
+def test_add_book_empty_author_raises():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("Title", "", 2020)
+
+def test_add_book_whitespace_author_raises():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("Title", "   ", 2020)
+
+def test_add_book_strips_whitespace():
+    collection = BookCollection()
+    collection.add_book("  Neuromancer  ", "  William Gibson  ", 1984)
+    book = collection.find_book_by_title("Neuromancer")
+    assert book is not None
+    assert book.title == "Neuromancer"
+    assert book.author == "William Gibson"

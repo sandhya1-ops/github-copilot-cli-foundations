@@ -37,7 +37,13 @@ class BookCollection:
             json.dump([asdict(b) for b in self.books], f, indent=2)
 
     def add_book(self, title: str, author: str, year: int) -> Book:
-        book = Book(title=title, author=author, year=year)
+        """Add a new book, validating that title and author are non-empty."""
+        if not title or not title.strip():
+            raise ValueError("Title cannot be empty.")
+        if not author or not author.strip():
+            raise ValueError("Author cannot be empty.")
+
+        book = Book(title=title.strip(), author=author.strip(), year=year)
         self.books.append(book)
         self.save_books()
         return book
